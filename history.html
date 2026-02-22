@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlobeTalk | History</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --bg: #050810; 
+            --sidebar: #0a0f1c; 
+            --card: rgba(255, 255, 255, 0.03); 
+            --border: rgba(255, 255, 255, 0.08); 
+            --accent: #00f2ff; 
+            --text: #ffffff; 
+            --dim: #7f8ea3; 
+            --glow: rgba(0, 242, 255, 0.4); /* Glow color */
+        }
+        
+        [data-theme="light"] { 
+            --bg: #f8fafc; 
+            --sidebar: #ffffff; 
+            --card: #ffffff; 
+            --border: rgba(0, 0, 0, 0.1); 
+            --accent: #0ea5e9; 
+            --text: #0f172a; 
+            --dim: #64748b; 
+            --glow: rgba(14, 165, 233, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        body { 
+            background: var(--bg); 
+            color: var(--text); 
+            height: 100vh; 
+            display: flex; 
+            transition: background 0.3s ease; 
+            overflow: hidden; 
+        }
+
+        /* --- SIDEBAR --- */
+        nav { 
+            width: 280px; 
+            background: var(--sidebar); 
+            border-right: 1px solid var(--border); 
+            display: flex; 
+            flex-direction: column; 
+            padding: 30px 20px; 
+            flex-shrink: 0; 
+        }
+
+         .sidebar-id { font-size: 0.7rem; font-weight: 800; color: var(--dim); letter-spacing: 2px; margin-bottom: 40px; opacity: 0.5; }
+
+        .logo { 
+            color: var(--accent); 
+            font-weight: 800; 
+            font-size: 1.6rem; 
+            margin-bottom: 40px; 
+            letter-spacing: -0.5px;
+        }
+
+        .menu-item { 
+            padding: 14px 18px; 
+            border-radius: 12px; 
+            color: var(--dim); 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+            margin-bottom: 8px; 
+            text-decoration: none; 
+            font-weight: 600; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid transparent;
+        }
+
+        /* --- GLOW EFFECT FOR ACTIVE ITEM --- */
+        .menu-item.active { 
+            color: var(--accent); 
+            background: var(--card); 
+            border: 1px solid var(--accent); 
+            box-shadow: 0 0 15px var(--glow); 
+            transform: translateX(4px);
+        }
+
+        .menu-item:hover:not(.active) {
+            background: var(--card);
+            color: var(--text);
+            transform: translateX(4px);
+        }
+
+        /* --- MAIN CONTENT --- */
+        main { flex: 1; padding: 40px; overflow-y: auto; scroll-behavior: smooth; }
+
+        .header-section {
+            max-width: 900px; 
+            margin: 0 auto 30px auto; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+        }
+
+        .history-list { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 15px; }
+
+        .history-card { 
+            background: var(--card); 
+            border: 1px solid var(--border); 
+            padding: 25px; 
+            border-radius: 24px; 
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .history-card:hover { 
+            border-color: var(--accent); 
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card-meta { 
+            display: flex; 
+            justify-content: space-between; 
+            font-size: 0.75rem; 
+            color: var(--accent); 
+            font-weight: 800; 
+            margin-bottom: 12px; 
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .clear-btn { 
+            background: transparent; 
+            color: #ff4d4d; 
+            border: 1px solid #ff4d4d; 
+            padding: 10px 22px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        .clear-btn:hover {
+            background: rgba(255, 77, 77, 0.1);
+            box-shadow: 0 0 15px rgba(255, 77, 77, 0.2);
+        }
+
+        /* Custom Scrollbar */
+        main::-webkit-scrollbar { width: 6px; }
+        main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+    /* This creates the glowing border and shadow for the active link */
+.menu-item.active {
+    background: var(--card);
+    color: var(--accent) !important;
+    border: 1px solid var(--accent) !important;
+    box-shadow: 0 0 20px var(--glow), inset 0 0 10px var(--glow);
+    transform: translateX(5px);
+}
+
+/* Optional: Add a small glowing dot beside the active text */
+.menu-item.active::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: absolute;
+    left: 8px;
+    box-shadow: 0 0 10px var(--accent);
+}
+    </style>
+</head>
+<body data-theme="dark">
+
+    <nav>
+    <div class="sidebar-id">CLOUDSYNC 1.0</div>
+    <div class="nav-links">
+        <a href="home.html" id="nav-home" class="menu-item">🏠 <span>Home</span></a>
+        
+        <a href="camera.html" id="nav-vision" class="menu-item">📷 <span>Vision</span></a>
+        
+        <a href="profile.html" id="nav-profile" class="menu-item">👤 <span>Profile</span></a>
+        
+        <a href="history.html" id="nav-history" class="menu-item">🕒 <span>History</span></a>
+    </div>
+    
+</nav>
+
+    <main>
+        <div class="header-section">
+            <h1>Neural Logs</h1>
+            <button class="clear-btn" onclick="clearAll()">Clear History</button>
+        </div>
+        <div id="historyContainer" class="history-list"></div>
+    </main>
+
+    <script>
+        window.onload = () => {
+            const theme = localStorage.getItem('theme') || 'dark';
+            document.body.setAttribute('data-theme', theme);
+            renderHistory();
+        };
+
+        function renderHistory() {
+            const logs = JSON.parse(localStorage.getItem('translationHistory') || "[]");
+            const container = document.getElementById('historyContainer');
+            
+            if(logs.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align:center; margin-top:100px; opacity:0.5;">
+                        <span style="font-size:3rem;">📁</span>
+                        <p style="margin-top:15px;">No neural logs found in storage.</p>
+                    </div>`;
+                return;
+            }
+
+            // Reverse to show newest first
+            container.innerHTML = logs.reverse().map(l => `
+                <div class="history-card">
+                    <div class="card-meta">
+                        <span>${l.from || 'Auto'} ➔ ${l.to || 'Any'}</span>
+                        <span>${l.date || 'Recently'}</span>
+                    </div>
+                    <div style="font-size: 1.1rem; font-weight: 600; margin-bottom:8px;">${l.original}</div>
+                    <div style="color: var(--dim); border-top: 1px solid var(--border); padding-top: 12px; font-style: italic;">
+                        ${l.translated}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function clearAll() {
+            if(confirm("Permanently wipe all logs? This cannot be undone.")) {
+                localStorage.setItem('translationHistory', "[]");
+                renderHistory();
+            }
+        }
+    </script>
+</body>
+</html>

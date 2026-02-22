@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlobeTalk | Neural Vision</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+        :root {
+            --bg: #050810; --sidebar: #0a0f1c; --card: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08); --accent: #00f2ff; --text: #ffffff;
+            --dim: #7f8ea3; --glow: rgba(0, 242, 255, 0.4);
+        }
+        [data-theme="light"] {
+            --bg: #f8fafc; --sidebar: #ffffff; --card: #ffffff;
+            --border: rgba(0, 0, 0, 0.05); --accent: #0ea5e9; --text: #0f172a;
+            --dim: #64748b; --glow: rgba(14, 165, 233, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: var(--bg); color: var(--text); height: 100vh; display: flex; transition: 0.3s; overflow: hidden; }
+
+        /* --- SIDEBAR --- */
+        nav { width: 280px; background: var(--sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 30px 20px; flex-shrink: 0; }
+        .sidebar-id { font-size: 0.7rem; font-weight: 800; color: var(--dim); letter-spacing: 2px; margin-bottom: 40px; opacity: 0.5; }
+        .nav-links { flex: 1; }
+        .menu-item { padding: 14px 18px; border-radius: 12px; cursor: pointer; color: var(--dim); display: flex; align-items: center; gap: 15px; margin-bottom: 8px; text-decoration: none; font-weight: 600; transition: 0.2s; border: 1px solid transparent; }
+        .menu-item:hover { color: var(--text); background: var(--card); transform: translateX(5px); }
+        .menu-item.active { background: var(--card); color: var(--accent); border-color: var(--accent); box-shadow: 0 0 15px var(--glow); }
+
+        /* --- CONTENT --- */
+        main { flex: 1; padding: 40px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 50px; width: 100%; max-width: 1000px; }
+        
+        /* LOGO & GLOBE (Matches Home) */
+        .logo-group { display: flex; align-items: center; gap: 20px; }
+        .logo-text { font-size: 3rem; font-weight: 900; color: var(--text); letter-spacing: 1px; line-height: 1; }
+        .logo-text span { color: var(--accent); }
+        .globe-aura {
+            width: 70px; height: 70px; border-radius: 50%;
+            background: linear-gradient(135deg, #7c4dff, #448aff, #00bcd4);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 30px rgba(124, 77, 255, 0.4);
+            animation: float 4s ease-in-out infinite;
+        }
+        .globe-viz { 
+            width: 35px; height: 35px; border-radius: 50%; 
+            background: radial-gradient(circle at 30% 30%, #4ade80, #22c55e 30%, #3b82f6 60%, #1e40af 100%); 
+            position: relative; overflow: hidden; box-shadow: inset -4px -4px 8px rgba(0,0,0,0.4);
+        }
+        .globe-viz::after { 
+            content: ""; position: absolute; top: 0; left: 0; width: 200%; height: 100%; 
+            background-image: url('https://www.transparenttextures.com/patterns/world-map.png'); 
+            background-size: 50% 100%; filter: brightness(1.1) contrast(1.3); opacity: 0.6; 
+            animation: revolveLand 10s linear infinite; 
+        }
+        @keyframes revolveLand { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        /* --- VISION UI --- */
+        .vision-container { width: 100%; max-width: 1000px; }
+        .camera-card { 
+            background: var(--card); border: 1px solid var(--border); border-radius: 32px; 
+            padding: 25px; backdrop-filter: blur(10px); position: relative; overflow: hidden;
+        }
+        #video-feed { width: 100%; height: 450px; background: #000; border-radius: 20px; object-fit: cover; border: 1px solid var(--border); }
+        
+        .scanning-line {
+            position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: var(--accent); box-shadow: 0 0 20px var(--accent);
+            animation: scan 2s linear infinite; display: none; z-index: 5;
+        }
+        @keyframes scan { 0% { top: 10%; } 100% { top: 85%; } }
+
+        .controls-row { display: flex; justify-content: space-between; align-items: center; margin-top: 25px; gap: 15px; }
+        select { background: var(--sidebar); color: var(--text); border: 1px solid var(--border); padding: 14px; border-radius: 14px; flex: 1; outline: none; font-weight: 600; }
+        .capture-btn { 
+            background: var(--accent); color: #000; padding: 16px 40px; border-radius: 14px; 
+            font-weight: 800; border: none; cursor: pointer; box-shadow: 0 0 20px var(--glow); transition: 0.3s;
+        }
+
+        .result-overlay {
+            margin-top: 25px; padding: 25px; background: rgba(0, 242, 255, 0.05); 
+            border: 1px solid var(--accent); border-radius: 20px; min-height: 100px; 
+            font-size: 1.1rem; display: none; line-height: 1.6;
+        }
+
+        @media (max-width: 950px) {
+            nav { width: 100%; flex-direction: row; height: 70px; padding: 10px; position: fixed; bottom: 0; }
+            .sidebar-id, .menu-item span { display: none; }
+            main { padding-bottom: 100px; }
+        }
+        /* This creates the glowing border and shadow for the active link */
+.menu-item.active {
+    background: var(--card);
+    color: var(--accent) !important;
+    border: 1px solid var(--accent) !important;
+    box-shadow: 0 0 20px var(--glow), inset 0 0 10px var(--glow);
+    transform: translateX(5px);
+}
+
+/* Optional: Add a small glowing dot beside the active text */
+.menu-item.active::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: absolute;
+    left: 8px;
+    box-shadow: 0 0 10px var(--accent);
+}
+    </style>
+</head>
+<body>
+<nav>
+    <div class="sidebar-id">CLOUDSYNC 1.0</div>
+    <div class="nav-links">
+        <a href="home.html" id="nav-home" class="menu-item">🏠 <span>Home</span></a>
+        
+        <a href="camera.html" id="nav-vision" class="menu-item">📷 <span>Vision</span></a>
+        
+        <a href="profile.html" id="nav-profile" class="menu-item">👤 <span>Profile</span></a>
+        
+        <a href="history.html" id="nav-history" class="menu-item">🕒 <span>History</span></a>
+    </div>
+    <div class="bottom-section">
+        <div class="menu-item" onclick="toggleTheme()">🌓 <span id="themeText">Theme</span></div>
+    </div>
+</nav>
+
+
+    <main>
+        <div class="header-top">
+            <h1 style="font-weight: 800; font-size: 2.5rem;">Neural Vision.</h1>
+            <div class="logo-group">
+                <div class="logo-text">Globe<span>Talk.</span></div>
+                <div class="globe-aura"><div class="globe-viz"></div></div>
+            </div>
+        </div>
+
+        <div class="vision-container">
+            <div class="camera-card">
+                <div class="scanning-line" id="scanner"></div>
+                <video id="video-feed" autoplay playsinline></video>
+                
+                <div class="controls-row">
+                    <select id="targetLang">
+                        <option value="hi" selected>Translate to: Hindi</option>
+                        <option value="en">Translate to: English</option>
+                        <option value="es">Translate to: Spanish</option>
+                        <option value="fr">Translate to: French</option>
+                        <option value="de">Translate to: German</option>
+                        <option value="ja">Translate to: Japanese</option>
+                        <option value="zh">Translate to: Chinese</option>
+                        <option value="ar">Translate to: Arabic</option>
+                        <option value="ru">Translate to: Russian</option>
+                        <option value="pt">Translate to: Portuguese</option>
+                    </select>
+
+                    <button class="capture-btn" id="scanBtn" onclick="captureAndTranslate()">SCAN TEXT</button>
+                </div>
+
+                <div class="result-overlay" id="visionResult"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const video = document.getElementById('video-feed');
+        const scanner = document.getElementById('scanner');
+        const resultBox = document.getElementById('visionResult');
+        const scanBtn = document.getElementById('scanBtn');
+
+        // 1. Camera Initialization
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } 
+                });
+                video.srcObject = stream;
+            } catch (err) {
+                resultBox.style.display = "block";
+                resultBox.innerText = "Error: Camera access denied. Please enable permissions.";
+            }
+        }
+
+        // 2. OCR + Translation Logic
+        async function captureAndTranslate() {
+            scanBtn.innerText = "READING...";
+            scanner.style.display = "block";
+            resultBox.style.display = "block";
+            resultBox.innerHTML = "<i style='color:var(--dim)'>Extracting text from image...</i>";
+
+            // Step A: Capture frame to Canvas
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0);
+            
+            try {
+                // Step B: Use Tesseract to read text from Canvas
+                const result = await Tesseract.recognize(canvas, 'eng');
+                const detectedText = result.data.text.trim();
+
+                if (!detectedText) {
+                    resultBox.innerText = "No text found in view. Try holding the camera closer.";
+                    resetUI();
+                    return;
+                }
+
+                resultBox.innerHTML = `<b style="color:var(--accent)">Detected:</b> ${detectedText}<br><hr style="margin:10px 0; opacity:0.1;"><i style="color:var(--dim)">Translating...</i>`;
+
+                // Step C: Translate the detected text
+                await translateText(detectedText);
+
+            } catch (err) {
+                resultBox.innerText = "OCR Error: Could not process image.";
+                console.error(err);
+            } finally {
+                resetUI();
+            }
+        }
+
+        async function translateText(text) {
+            const to = document.getElementById('targetLang').value;
+            const proxy = "https://corsproxy.io/?";
+            const targetUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${to}&dt=t&q=${encodeURIComponent(text)}`;
+
+            try {
+                const response = await fetch(proxy + encodeURIComponent(targetUrl));
+                const data = await response.json();
+                if (data && data[0]) {
+                    let translated = "";
+                    data[0].forEach(item => { if(item[0]) translated += item[0]; });
+                    
+                    // Show final result
+                    resultBox.innerHTML = `
+                        <div style="margin-bottom:10px"><small style="color:var(--dim)">TRANSLATED TEXT</small></div>
+                        <div style="font-size:1.4rem; color:var(--accent); font-weight:600">${translated}</div>
+                    `;
+                }
+            } catch (e) {
+                resultBox.innerText = "Translation failed. Check connection.";
+            }
+        }
+
+        function resetUI() {
+            scanner.style.display = "none";
+            scanBtn.innerText = "SCAN TEXT";
+        }
+
+        function toggleTheme() {
+            const curr = document.body.getAttribute('data-theme');
+            document.body.setAttribute('data-theme', curr === 'light' ? 'dark' : 'light');
+        }
+
+        window.onload = startCamera;
+    </script>
+</body>
+</html>
